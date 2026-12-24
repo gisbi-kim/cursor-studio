@@ -121,6 +121,40 @@ def _draw_arrow_path(ctx: cairo.Context, shape: str) -> None:
         ctx.line_to(8.8, 17.2)
         ctx.close_path()
 
+    elif shape == "diamond":
+        # Faceted crystal shard pointing to (4, 3)
+        ctx.move_to(4.0, 3.0)
+        ctx.line_to(19.5, 9.5)
+        ctx.line_to(25.5, 23.5)
+        ctx.line_to(11.5, 19.5)
+        ctx.close_path()
+
+    elif shape == "heart":
+        # Tilted heart pointer with sharp top-left tip at (4, 3)
+        ctx.move_to(4.0, 3.0)
+        ctx.curve_to(12.5, 3.5, 21.0, 6.5, 23.2, 12.2)
+        ctx.curve_to(24.8, 16.4, 21.5, 20.8, 17.4, 19.8)
+        ctx.curve_to(19.8, 23.5, 15.8, 27.2, 11.6, 25.6)
+        ctx.curve_to(6.2, 23.4, 4.2, 13.5, 4.0, 3.0)
+        ctx.close_path()
+
+    elif shape == "sword":
+        # Diagonal fantasy sword pointing top-left at (4, 3)
+        ctx.move_to(4.0, 3.0)
+        ctx.line_to(11.2, 5.2)
+        ctx.line_to(21.0, 15.0)
+        ctx.line_to(24.2, 12.6)
+        ctx.line_to(26.0, 14.4)
+        ctx.line_to(22.6, 17.8)
+        ctx.line_to(27.5, 22.8)
+        ctx.line_to(24.5, 25.8)
+        ctx.line_to(19.6, 20.8)
+        ctx.line_to(16.2, 24.2)
+        ctx.line_to(14.4, 22.4)
+        ctx.line_to(16.8, 19.2)
+        ctx.line_to(6.8, 9.2)
+        ctx.close_path()
+
     else:
         _draw_arrow_path(ctx, "modern")
 
@@ -391,6 +425,23 @@ def render_cursor_to_context(
             ctx.set_line_width(1.3)
             ctx.move_to(7.5, 7.5)
             ctx.line_to(15.2, 14.8)
+            ctx.stroke()
+        elif role in ("default", "progress") and style.shape == "diamond":
+            # Inner crystal facet lines
+            ctx.set_source_rgba(1.0, 1.0, 1.0, 0.55)
+            ctx.set_line_width(1.1)
+            ctx.move_to(4.0, 3.0)
+            ctx.line_to(25.5, 23.5)
+            ctx.move_to(19.5, 9.5)
+            ctx.line_to(11.5, 19.5)
+            ctx.stroke()
+        elif role in ("default", "progress") and style.shape == "sword":
+            # Glowing fuller line down the blade
+            ctx.set_source_rgba(*accent_rgb, 0.95)
+            ctx.set_line_width(1.5)
+            ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+            ctx.move_to(8.0, 7.0)
+            ctx.line_to(18.2, 17.2)
             ctx.stroke()
         elif role == "crosshair":
             ctx.set_source_rgba(*accent_rgb, 1.0)
