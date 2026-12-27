@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="300" height="56" viewBox="0 0 300 56" role="img" aria-labelledby="title">
-  <title id="title">Cursor Studio v1.0.1 — Windows x64 다운로드</title>
+  <title id="title">Cursor Studio v1.0.2 — Windows x64 다운로드</title>
   <rect width="300" height="56" rx="11" fill="#61e1f4"/>
   <g fill="none" stroke="#092839" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
     <path d="M28 15v17m-7-7 7 7 7-7M17 33v6h22v-6"/>
   </g>
   <g font-family="Segoe UI, Malgun Gothic, sans-serif" fill="#092839">
     <text x="55" y="24" font-size="16" font-weight="700">Windows x64 다운로드</text>
-    <text x="55" y="42" font-size="12">CursorStudio.exe  ·  v1.0.1  ·  39.7 MiB</text>
+    <text x="55" y="42" font-size="12">CursorStudio.exe  ·  v1.0.2  ·  39.7 MiB</text>
   </g>
 </svg>

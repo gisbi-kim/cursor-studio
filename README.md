@@ -1,8 +1,8 @@
 # Cursor Studio — 마우스 커서 스타일 스튜디오
 
-[![Windows x64용 CursorStudio.exe 다운로드](assets/download-windows.svg)](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.0.1/CursorStudio.exe)
+[![Windows x64용 CursorStudio.exe 다운로드](assets/download-windows.svg)](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.0.2/CursorStudio.exe)
 
-[v1.0.1 릴리스 노트와 SHA-256](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.0.1) · [Ubuntu 설치 방법](#ubuntu-설치-및-실행)
+[v1.0.2 릴리스 노트와 SHA-256](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.0.2) · [Ubuntu 설치 방법](#ubuntu-설치-및-실행)
 
 Windows와 Ubuntu / GNOME에서 **마우스 커서의 모양, 색상, 크기, 모션**을 편집하고 저장한 스타일을 시스템에 적용하는 데스크톱 앱입니다. 두 버전은 프리셋 11종과 Python + Cairo 렌더러를 공유합니다.
 
@@ -13,18 +13,25 @@ Windows와 Ubuntu / GNOME에서 **마우스 커서의 모양, 색상, 크기, �
 
 ## Windows
 
-[CursorStudio.exe 다운로드](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.0.1/CursorStudio.exe) 후 파일을 더블클릭하세요. Python이나 별도 설치 프로그램은 필요 없습니다. Windows 11 x64에서 검증했으며 실행 파일에는 코드 서명이 없습니다.
+[CursorStudio.exe 다운로드](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.0.2/CursorStudio.exe) 후 파일을 더블클릭하세요. Python이나 별도 설치 프로그램은 필요 없습니다. Windows 11 x64에서 검증했으며 실행 파일에는 코드 서명이 없습니다.
 
 ![Windows 편집 화면](assets/windows-preview.png)
 
 1. 왼쪽에서 스타일을 고르세요. 원본을 유지하려면 **복제**를 먼저 누르세요. 편집 내용은 자동 저장됩니다.
 2. 커서 상태를 고르고 오른쪽 점선 영역에서 테스트하세요. 앱을 열거나 편집할 때는 시스템 포인터가 그대로 유지됩니다.
 3. **시스템에 적용**을 누르면 Windows가 커서 파일 8개를 모두 읽을 수 있는지 확인한 후 현재 사용자의 포인터 8종을 변경합니다. 창 크기 조절 등 다른 포인터는 유지합니다.
-4. **이전 설정 복원**을 누르면 스타일을 여러 번 바꿨어도 처음 적용하기 전의 설정으로 돌아갑니다. 복원 후 다시 적용하면 새 백업을 만듭니다.
+4. 재부팅 후에도 같은 크기를 쓰려면 왼쪽 아래 **로그인할 때 커서 크기 유지**를 켜세요. 이 옵션은 처음에는 꺼져 있습니다.
+5. **이전 설정 복원**을 누르면 처음 적용하기 전의 설정으로 돌아가고 로그인 시 자동 복원도 해제됩니다. 복원 후 다시 적용하면 새 백업을 만듭니다.
 
 스타일과 커서 파일, 복원용 `previous.json`은 로컬 `%LOCALAPPDATA%\CursorStudio`에만 저장합니다. 백업에는 기존 커서 파일의 경로와 레지스트리 값 형식이 들어 있습니다. 기존 커서 파일은 보관하고, 앱 데이터 폴더를 지우기 전에 먼저 복원하세요.
 
-**크기 변경**은 24·32·40·48·64px 중 하나를 고른 뒤 **시스템에 적용**을 누르세요. 선택한 값은 투명 여백을 포함한 커서 이미지 한 변의 픽셀 수입니다. Windows 접근성 설정은 그대로 유지합니다. 다시 로그인하거나 Windows에서 포인터 구성표를 다시 불러와 크기가 초기화되면 한 번 더 적용하세요. 애니메이션 간격은 1/60초 단위로 반올림합니다. 자체 포인터를 사용하는 앱은 시스템 설정을 따르지 않을 수 있습니다.
+**크기 변경**은 24·32·40·48·64px 중 하나를 고른 뒤 **시스템에 적용**을 누르세요. 선택한 값은 투명 여백을 포함한 커서 이미지 한 변의 픽셀 수입니다. Windows 접근성 설정은 그대로 유지합니다. 애니메이션 간격은 1/60초 단위로 반올림합니다. 자체 포인터를 사용하는 앱은 시스템 설정을 따르지 않을 수 있습니다.
+
+### 재부팅 후 크기 유지
+
+옵션을 켜면 현재 사용자의 Windows 시작 앱에 Cursor Studio를 등록합니다. 로그인하면 마지막으로 적용한 커서 파일을 원래 크기로 불러오고 편집 창을 열지 않은 채 종료합니다. 이후 편집만 한 내용은 반영하지 않습니다. 다른 포인터로 바꿨거나 커서 파일이 누락되면 자동 복원을 건너뜁니다.
+
+실행 파일은 계속 사용할 폴더에 저장해 두세요. 파일을 옮겼다면 새 위치에서 옵션을 껐다가 다시 켜세요. 옵션을 끄면 시작 앱 등록만 해제되고 현재 포인터는 유지됩니다.
 
 ### Windows 소스 실행과 빌드
 
@@ -121,6 +128,8 @@ cd cursor-studio
 `./install.sh`를 실행하면 Ubuntu 앱 메뉴(런처)에 **Cursor Studio**가 등록됩니다.
 
 ## 버전 이력
+
+- [v1.0.2](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.0.2)에서 Windows 로그인 시 마지막으로 적용한 커서 크기를 자동으로 복원하는 옵션을 추가했습니다.
 
 - [v1.0.1](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.0.1)에서 Windows가 선택한 크기를 기본 크기로 바꾸던 문제를 수정했습니다. 정적·애니메이션 포인터 8종에 파일의 원래 크기를 적용하며 1:1 미리보기에 화면 배율을 반영합니다.
 

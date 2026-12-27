@@ -6,6 +6,8 @@ import json
 import os
 from pathlib import Path
 import struct
+import subprocess
+import sys
 import winreg
 
 from PySide6.QtCore import Qt
@@ -16,6 +18,9 @@ from renderer import get_hotspot, render_cursor_surface
 
 DATA_DIR = Path(os.environ["LOCALAPPDATA"]) / "CursorStudio"
 CURSOR_KEY = r"Control Panel\Cursors"
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+RUN_NAME = "CursorStudio"
+LOGIN_FLAG = "--restore-size"
 ROLES = {
     "default": "Arrow", "pointer": "Hand", "text": "IBeam", "wait": "Wait",
     "progress": "AppStarting", "crosshair": "Crosshair", "move": "SizeAll",
@@ -116,6 +121,35 @@ def _read(key):
     return values
 
 
+def _studio_paths(values, root):
+    paths = {}
+    for name, item in values.items():
+        if not item:
+            continue
+        path = Path(item[0])
+        folder = path.parent
+        if (folder.parent == root and folder.name.startswith("theme-")
+                and folder.name[6:].isdigit() and path.stem == name
+                and path.suffix in (".cur", ".ani")):
+            paths[name] = path
+    return paths
+
+
+def _install_native(paths):
+    # Validate the whole set before changing any live pointer.
+    handles = {}
+    try:
+        for name, path in paths.items():
+            handles[name] = _load_cursor(path)
+        for name in paths:
+            # SetSystemCursor takes ownership of the non-shared handle.
+            if not user32.SetSystemCursor(handles.pop(name), SYSTEM_IDS[name]):
+                raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        for handle in handles.values():
+            user32.DestroyCursor(handle)
+
+
 def _write(key, values, root: Path):
     for name in ROLES.values():
         item = values[name]
@@ -132,15 +166,60 @@ def _write(key, values, root: Path):
 
     # The scheme reload can normalize every pointer to the Windows default.
     # Reinstall only our own files at native size, including during rollback.
-    for name, cursor_id in SYSTEM_IDS.items():
-        if not values[name]:
-            continue
-        path = Path(values[name][0])
-        if path.parent.parent != root or not path.parent.name.startswith("theme-"):
-            continue
-        # SetSystemCursor takes ownership of this non-shared handle.
-        if not user32.SetSystemCursor(_load_cursor(path), cursor_id):
-            raise ctypes.WinError(ctypes.get_last_error())
+    _install_native(_studio_paths(values, root))
+
+
+def _login_command():
+    exe = Path(sys.executable)
+    if getattr(sys, "frozen", False):
+        args = [exe]
+    else:
+        args = [exe.with_name("pythonw.exe"), Path(__file__).with_name("windows_app.py").absolute()]
+    return subprocess.list2cmdline([*args, LOGIN_FLAG])
+
+
+def login_enabled():
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
+            command, kind = winreg.QueryValueEx(key, RUN_NAME)
+    except FileNotFoundError:
+        return False
+    return kind == winreg.REG_SZ and command.endswith(" " + LOGIN_FLAG)
+
+
+def set_login_enabled(enabled):
+    if not enabled and not login_enabled():
+        return
+    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, RUN_KEY, 0,
+                            winreg.KEY_QUERY_VALUE | winreg.KEY_SET_VALUE) as key:
+        if enabled:
+            try:
+                winreg.QueryValueEx(key, RUN_NAME)
+            except FileNotFoundError:
+                pass
+            else:
+                if not login_enabled():
+                    raise ValueError("같은 이름의 다른 시작 프로그램이 있습니다.")
+            command = _login_command()
+            if len(command) > 260:
+                raise ValueError("실행 파일을 경로가 더 짧은 폴더로 이동해 주세요.")
+            winreg.SetValueEx(key, RUN_NAME, 0, winreg.REG_SZ, command)
+        else:
+            winreg.DeleteValue(key, RUN_NAME)
+
+
+def restore_login_size(root: Path = DATA_DIR):
+    """Reuse only the applied files. Never write the scheme, backup or draft styles."""
+    if not login_enabled() or not (root / "previous.json").is_file():
+        return False
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, CURSOR_KEY) as key:
+        paths = _studio_paths(_read(key), root)
+    if set(paths) != set(SYSTEM_IDS) or len({p.parent for p in paths.values()}) != 1:
+        return False
+    if not all(path.is_file() for path in paths.values()):
+        return False
+    _install_native(paths)
+    return True
 
 
 def _switch(key, current, target, root: Path):

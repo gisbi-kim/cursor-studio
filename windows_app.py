@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import sys
 
-from PySide6.QtCore import QLockFile, QPointF, QRect, QSize, Qt, QTimer
+from PySide6.QtCore import QLockFile, QPointF, QRect, QSignalBlocker, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap, QRadialGradient
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QColorDialog, QComboBox, QFrame,
@@ -16,7 +16,10 @@ from models import (
     CursorStyle, StyleStore, animation_params, default_presets,
 )
 from renderer import get_hotspot
-from windows_cursor import DATA_DIR, apply_theme, frame, restore_theme
+from windows_cursor import (
+    DATA_DIR, LOGIN_FLAG, apply_theme, frame, login_enabled, restore_login_size,
+    restore_theme, set_login_enabled,
+)
 
 CENTER = Qt.AlignmentFlag.AlignCenter
 ROLES = CURSOR_ROLES + [("progress", "진행 중"), ("not-allowed", "금지")]
@@ -201,7 +204,7 @@ class Studio(QWidget):
         self.loading = False
         self.setObjectName("window")
         self.setMinimumSize(840, 540)
-        self.setWindowTitle("Cursor Studio v1.0.1")
+        self.setWindowTitle("Cursor Studio v1.0.2")
         self.setWindowIcon(QIcon(QPixmap.fromImage(frame(default_presets()[0], 64))))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(21, 16, 21, 20)
@@ -229,6 +232,11 @@ class Studio(QWidget):
         self.delete = button("삭제", self.remove)
         sidebar.addLayout(row(button("＋ 새 스타일", self.create),
                               button("복제", lambda: self.create(True)), self.delete))
+        self.keep_size = QCheckBox("로그인할 때 커서 크기 유지")
+        self.keep_size.setToolTip("Windows 시작 앱에 등록하여 마지막에 적용한 커서 크기를 복원합니다.")
+        self.keep_size.setChecked(login_enabled())
+        self.keep_size.toggled.connect(self.change_login)
+        sidebar.addWidget(self.keep_size)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         content.addWidget(scroll, 1)
@@ -406,6 +414,15 @@ class Studio(QWidget):
             self.store.remove(self.style.id)
             self.populate(self.store.styles[0])
 
+    def change_login(self, enabled):
+        try:
+            set_login_enabled(enabled)
+            self.status.setText("로그인 시 크기 복원 켜짐" if enabled else "로그인 시 크기 복원 꺼짐")
+        except (OSError, ValueError) as exc:
+            with QSignalBlocker(self.keep_size):
+                self.keep_size.setChecked(not enabled)
+            QMessageBox.critical(self, "로그인 설정 오류", str(exc))
+
     def switch(self, restore):
         try:
             if restore:
@@ -417,12 +434,22 @@ class Studio(QWidget):
                 self.store.active_id = self.style.id
                 self.status.setText(f"Windows 커서 8종에 {self.style.size}px로 적용했습니다")
             self.store.save()
+            if restore and self.keep_size.isChecked():
+                set_login_enabled(False)
+                with QSignalBlocker(self.keep_size):
+                    self.keep_size.setChecked(False)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "커서 설정 오류", str(exc))
         self.populate(self.style)
 
 
 def main():
+    if sys.argv[1:] == [LOGIN_FLAG]:
+        try:
+            restore_login_size()
+        except (OSError, ValueError):
+            return 1
+        return 0
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
     app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
@@ -440,4 +467,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

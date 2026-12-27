@@ -96,6 +96,7 @@ class Installation(unittest.TestCase):
             winreg.SetValueEx(key, "Other", 0, winreg.REG_DWORD, 7)
             self.initial = wc._read(key)
         self.enterContext(patch.object(wc, "CURSOR_KEY", path))
+        self.enterContext(patch.object(wc, "RUN_KEY", path))
         self.reload = self.enterContext(patch.object(wc.user32, "SystemParametersInfoW", return_value=1))
         self.installed = {}
         self.install = self.enterContext(patch.object(
@@ -157,6 +158,47 @@ class Installation(unittest.TestCase):
         with wc._open_key() as key:
             self.assertEqual(wc._read(key), self.initial)
 
+    def test_login_reuses_applied_files_and_leaves_settings_alone(self):
+        wc.apply_theme(CursorStyle(size=24, motion="orbit"), self.root)
+        applied = self.installed.copy()
+        self.installed.clear()
+        backup = (self.root / "previous.json").read_bytes()
+        self.assertFalse(wc.restore_login_size(self.root))
+        wc.set_login_enabled(True)
+        with wc._open_key() as key:
+            self.assertEqual(winreg.QueryValueEx(key, wc.RUN_NAME)[0], wc._login_command())
+            before = wc._read(key)
+            self.assertTrue(wc.restore_login_size(self.root))
+            self.assertEqual(wc._read(key), before)
+        self.assertEqual(self.installed, applied)
+        self.assertEqual((self.root / "previous.json").read_bytes(), backup)
+        self.assertFalse((self.root / "styles.json").exists())
+        self.assertEqual(self.reload.call_count, 1)
+        wc.set_login_enabled(False)
+        self.assertFalse(wc.login_enabled())
+
+    def test_login_skips_external_scheme_or_missing_file(self):
+        wc.set_login_enabled(True)
+        self.assertFalse(wc.restore_login_size(self.root))
+        wc.apply_theme(CursorStyle(), self.root)
+        self.install.reset_mock()
+        with wc._open_key() as key:
+            arrow, kind = winreg.QueryValueEx(key, "Arrow")
+            winreg.SetValueEx(key, "Arrow", 0, kind, "custom.cur")
+            self.assertFalse(wc.restore_login_size(self.root))
+            winreg.SetValueEx(key, "Arrow", 0, kind, arrow)
+            Path(arrow).unlink()
+            self.assertFalse(wc.restore_login_size(self.root))
+        self.install.assert_not_called()
+
+    def test_login_leaves_unrelated_startup_entry_alone(self):
+        with wc._open_key() as key:
+            winreg.SetValueEx(key, wc.RUN_NAME, 0, winreg.REG_SZ, "other.exe")
+            with self.assertRaises(ValueError):
+                wc.set_login_enabled(True)
+            wc.set_login_enabled(False)
+            self.assertEqual(winreg.QueryValueEx(key, wc.RUN_NAME)[0], "other.exe")
+
     def test_editor(self):
         app = QApplication.instance() or QApplication([])
         window = Studio(self.root)
@@ -174,7 +216,14 @@ class Installation(unittest.TestCase):
         self.assertEqual((saved.size, saved.shape, saved.shadow), (64, "diamond", False))
         window.switch(False)
         self.assertTrue(window.restore.isEnabled())
+        window.keep_size.toggle()
+        self.assertTrue(wc.login_enabled())
+        window.keep_size.click()
+        self.assertFalse(wc.login_enabled())
+        window.keep_size.click()
+        self.assertTrue(wc.login_enabled())
         window.restore.click()
+        self.assertFalse(wc.login_enabled())
         self.assertFalse(window.restore.isEnabled())
         window.close()
 
