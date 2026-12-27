@@ -30,7 +30,8 @@ PLATFORM = "macOS" if MAC else "Windows"
 
 
 CENTER = Qt.AlignmentFlag.AlignCenter
-ROLES = CURSOR_ROLES + [("progress", "진행 중"), ("not-allowed", "금지")]
+ROLES = [(key, title) for key, title in CURSOR_ROLES if not MAC or key in backend.NAMES]
+ROLES += [("progress", "진행 중"), ("not-allowed", "금지")]
 COLORS = {
     "fill_color": "메인", "gradient_color": "그라데이션",
     "outline_color": "테두리", "accent_color": "글로우",
@@ -453,7 +454,7 @@ class Studio(QWidget):
             else:
                 count = backend.apply_theme(self.style, self.root)
                 self.store.active_id = self.style.id
-                self.status.setText(f"{PLATFORM} 커서 {count}/8종 · {self.style.size}{UNIT} 적용")
+                self.status.setText(f"{PLATFORM} 커서 {count}/{len(ROLES)}종 · {self.style.size}{UNIT} 적용")
             self.store.save()
             if restore and self.keep_size.isChecked():
                 backend.set_login_enabled(False)

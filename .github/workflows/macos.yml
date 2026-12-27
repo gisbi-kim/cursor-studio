@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [macos-support]
+    paths-ignore: ['README.md', 'assets/**']
 permissions:
   contents: read
 jobs:

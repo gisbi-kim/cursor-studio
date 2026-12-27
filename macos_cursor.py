@@ -25,7 +25,8 @@ NAMES = {
     "default": ("com.apple.coregraphics.ArrowS", "com.apple.coregraphics.Arrow"),
     "pointer": ("com.apple.cursor.13",),
     "text": ("com.apple.coregraphics.IBeamS", "com.apple.coregraphics.IBeam"),
-    "wait": ("com.apple.coregraphics.Wait",),
+    # macOS 15 accepts replacement of Wait but rejects re-registering its
+    # original 30-frame beachball. Keep it system-owned, even in exports.
     "progress": ("com.apple.cursor.4",),
     "crosshair": ("com.apple.cursor.7",),
     "move": ("com.apple.coregraphics.Move",),
@@ -104,6 +105,7 @@ def apply_theme(style, root=DATA_DIR):
         verified = _native("install", chosen)
         if not set(verified).intersection(NAMES["default"]):
             raise OSError("macOS가 기본 화살표 변경을 허용하지 않았습니다. .cape로 내보낼 수 있습니다.")
+        # Only reapply roles that the system accepted at login.
         _save(root / "active.cape", {name: chosen[name] for name in verified})
     except OSError:
         _native("install", {name: current[name] for name in chosen})

@@ -88,7 +88,7 @@ int main(int argc, const char **argv) {
         NSSet *allowed = [NSSet setWithArray:@[
             @"com.apple.coregraphics.Arrow", @"com.apple.coregraphics.ArrowS",
             @"com.apple.coregraphics.IBeam", @"com.apple.coregraphics.IBeamS",
-            @"com.apple.coregraphics.Move", @"com.apple.coregraphics.Wait",
+            @"com.apple.coregraphics.Move",
             @"com.apple.cursor.3", @"com.apple.cursor.4", @"com.apple.cursor.7", @"com.apple.cursor.13"
         ]];
         for (NSString *name in input) {

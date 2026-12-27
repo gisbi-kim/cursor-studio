@@ -31,8 +31,8 @@ with tempfile.TemporaryDirectory() as temp:
             style = default_presets()[index]
             count = mac.apply_theme(style, root)
             print(style.motion, "verified roles:", count, flush=True)
-            if count < 1:
-                raise RuntimeError("No verified cursor")
+            if count != len(mac.NAMES):
+                raise RuntimeError("Some roles were not verified")
     finally:
         if (root / "previous.cape").exists():
             try:
@@ -40,6 +40,9 @@ with tempfile.TemporaryDirectory() as temp:
             finally:
                 restored = mac._native("snapshot", list(originals))
                 for name in originals:
-                    if name in restored and describe(originals[name]) != describe(restored[name]):
+                    if name not in restored:
+                        raise RuntimeError(f"Missing cursor after restore: {name}")
+                    if describe(originals[name]) != describe(restored[name]):
                         print(name, "expected", describe(originals[name]), "got", describe(restored[name]))
+                        raise RuntimeError(f"Restored cursor differs: {name}")
             print("Original cursors restored", flush=True)

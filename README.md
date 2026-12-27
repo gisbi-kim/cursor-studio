@@ -14,7 +14,7 @@ macOS, Windows, Ubuntu / GNOME에서 **마우스 커서의 모양, 색상, 크�
 
 ## macOS
 
-Apple Silicon과 Intel용 빌드를 각각 제공합니다. **시스템에 적용**은 macOS 비공개 API를 사용하므로 운영체제 버전과 앱에 따라 일부 커서만 바뀔 수 있습니다. 기본 화살표를 백업할 수 없으면 적용을 중단합니다. **이전 설정 복원**으로 원래 커서를 돌려놓을 수 있습니다. 시스템 적용이 지원되지 않는 경우에도 **테마 내보내기 (.cape)**로 [Mousecape](https://github.com/alexzielenski/Mousecape)용 파일을 만들 수 있습니다.
+Apple Silicon과 Intel용 빌드를 각각 제공합니다. **시스템에 적용**은 macOS 비공개 API를 사용하므로 운영체제 버전과 앱에 따라 일부 커서만 바뀔 수 있습니다. 기본 화살표를 백업할 수 없으면 적용을 중단합니다. 기본·손가락·텍스트·진행 중·십자·이동·금지 7종을 지원합니다. macOS의 무지개 대기 커서는 원래대로 복원되지 않는 경우가 있어 적용과 내보내기에서 제외합니다. **이전 설정 복원**으로 원래 커서를 돌려놓을 수 있습니다. 시스템 적용이 지원되지 않는 경우에도 **테마 내보내기 (.cape)**로 [Mousecape](https://github.com/alexzielenski/Mousecape)용 파일을 만들 수 있습니다.
 
 스타일과 복원 데이터는 사용자 홈의 `Library/Application Support/Cursor Studio`에 저장됩니다. 로그인 시 자동 적용은 선택 사항이며 체크하면 사용자 LaunchAgents 폴더에 `dev.gskim.cursorstudio.restore.plist`를 등록합니다. 삭제하기 전에 옵션을 끄고 이전 설정을 복원하세요.
 

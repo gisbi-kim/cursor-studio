@@ -23,6 +23,8 @@ class MacTests(unittest.TestCase):
             path = self.root / "테마.cape"
             mac.export_cape(style, path)
             entries = plistlib.loads(path.read_bytes())["Cursors"]
+            self.assertNotIn("com.apple.coregraphics.Wait", entries)
+            self.assertEqual(len(mac.NAMES), 7)
             for role, names in mac.NAMES.items():
                 count, delay = animation_params(style, role)
                 item = entries[names[0]]
