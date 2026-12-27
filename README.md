@@ -1,12 +1,48 @@
 # Cursor Studio — 마우스 커서 스타일 스튜디오
 
-Ubuntu / GNOME(Wayland & XWayland) 환경에서 **나만의 마우스 커서 스타일(모양, 색상, 크기, 모션 애니메이션)**을 여러 개 만들고 원클릭으로 전환·적용할 수 있는 네이티브 GTK4 / Libadwaita 데스크톱 앱입니다.
+Windows와 Ubuntu / GNOME에서 **마우스 커서의 모양, 색상, 크기, 모션**을 편집하고 저장한 스타일을 시스템에 적용하는 데스크톱 앱입니다. 두 버전은 프리셋 11종과 Python + Cairo 렌더러를 공유합니다.
 
-외부 커서 빌드 도구(`xcursorgen` 등) 없이 **순수 Python + Cairo**로 멀티사이즈 애니메이션 Xcursor(`Xcur`) 테마를 직접 생성하고 `gsettings`로 즉시 시스템에 적용합니다.
+| 환경 | 화면 | 커서 형식 | 복원 대상 |
+| --- | --- | --- | --- |
+| [Windows](#windows) | PySide6 | 정적 `.cur`, 애니메이션 `.ani` | 처음 적용하기 직전의 사용자 설정 |
+| [Ubuntu / GNOME](#ubuntu) | GTK4 / Libadwaita | 멀티사이즈 Xcursor | Yaru 24px |
+
+## Windows
+
+![Windows 편집 화면](assets/windows-preview.png)
+
+Windows 11 x64와 Python 3.13 x64에서 검증했습니다. 저장소를 받은 뒤 [run-windows.bat](run-windows.bat)을 더블클릭하세요. 첫 실행 시 인터넷을 통해 `.venv`에 [필요한 패키지](requirements-windows.txt)를 설치합니다.
+
+```powershell
+git clone -b windows-support https://github.com/gisbi-kim/cursor-studio.git
+cd cursor-studio
+.\run-windows.bat
+```
+
+1. 왼쪽에서 스타일을 고르세요. 원본을 유지하려면 **복제**를 먼저 누르세요. 편집 내용은 자동 저장됩니다.
+2. 커서 상태를 고르고 오른쪽 점선 영역에서 테스트하세요. 앱을 열거나 편집할 때는 시스템 포인터가 그대로 유지됩니다.
+3. **시스템에 적용**을 누르면 Windows가 커서 파일 8개를 모두 읽을 수 있는지 확인한 후 현재 사용자의 포인터 8종을 변경합니다. 창 크기 조절 등 다른 포인터는 유지합니다.
+4. **이전 설정 복원**을 누르면 스타일을 여러 번 바꿨어도 처음 적용하기 전의 설정으로 돌아갑니다. 복원 후 다시 적용하면 새 백업을 만듭니다.
+
+스타일과 커서 파일, 복원용 `previous.json`은 로컬 `%LOCALAPPDATA%\CursorStudio`에만 저장합니다. 백업에는 기존 커서 파일의 경로와 레지스트리 값 형식이 들어 있습니다. 기존 커서 파일은 보관하고, 앱 데이터 폴더를 지우기 전에 먼저 복원하세요.
+
+Windows 배율과 접근성 설정에 따라 실제 크기가 달라질 수 있습니다. 애니메이션 간격은 1/60초 단위로 반올림합니다. 자체 포인터를 사용하는 앱은 시스템 설정을 따르지 않을 수 있습니다.
+
+### Windows 검증과 단일 실행 파일 빌드
+
+첫 실행 후 저장소 폴더에서 아래 명령을 사용합니다. 테스트는 임시 레지스트리 키에서 적용과 복원을 검증하고 시스템 새로 고침 호출을 모의 처리합니다. 빌드 결과는 `dist\CursorStudio.exe`입니다.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest -v test_windows
+.\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
+.\.venv\Scripts\python.exe -m PyInstaller --onefile --windowed --name CursorStudio windows_app.py
+```
 
 ---
 
-## 앱 화면 미리보기
+## Ubuntu
+
+GNOME(Wayland & XWayland)에서 외부 커서 빌드 도구 없이 Xcursor 테마를 만들고 `gsettings`로 적용합니다.
 
 ![Cursor Studio 앱 화면](assets/app-preview.png)
 
@@ -39,7 +75,7 @@ Ubuntu / GNOME(Wayland & XWayland) 환경에서 **나만의 마우스 커서 스
 
 ## 모션 애니메이션 (실제 바탕화면 적용)
 
-선택한 모션은 멀티프레임 Xcursor 파일로 내보내져 **실제 Ubuntu 바탕화면과 모든 앱 위에서도 그대로 움직입니다.** (속도: 느리게 / 보통 / 빠르게)
+선택한 모션은 Windows에서 ANI, Ubuntu에서 멀티프레임 Xcursor로 저장합니다. 속도는 느리게, 보통, 빠르게 중에서 고를 수 있습니다.
 
 ![모션 애니메이션 6종 데모](assets/motions-demo.gif)
 
@@ -55,7 +91,7 @@ Ubuntu / GNOME(Wayland & XWayland) 환경에서 **나만의 마우스 커서 스
 
 ---
 
-## 요구 사항
+## Ubuntu 요구 사항
 
 Ubuntu (GNOME) 기본 Python 환경으로 동작합니다:
 - Python 3
@@ -67,7 +103,7 @@ Ubuntu (GNOME) 기본 Python 환경으로 동작합니다:
 sudo apt install python3-gi python3-cairo gir1.2-gtk-4.0 gir1.2-adw-1
 ```
 
-## 설치 및 실행
+## Ubuntu 설치 및 실행
 
 ```bash
 git clone https://github.com/gisbi-kim/cursor-studio.git
@@ -81,7 +117,8 @@ cd cursor-studio
 ## 프로젝트 구조
 
 - `app.py` — GTK4 / Libadwaita 데스크톱 UI 및 실시간 프리뷰 캔버스
-- `models.py` — 스타일 데이터 모델, 프리셋 11종, JSON 저장소 (`~/.config/cursor-studio/styles.json`)
+- `windows_app.py` / `windows_cursor.py` — Windows 편집 화면, CUR·ANI 생성, 적용 및 복원
+- `models.py` — 공유 프리셋, 팔레트, 모션 속도, JSON 저장소 (Ubuntu 기본 경로는 `~/.config/cursor-studio/styles.json`)
 - `renderer.py` — Cairo 벡터 커서 & 모션 프레임 렌더러
 - `xcursor.py` — 순수 Python Xcursor(`Xcur`) 바이너리 생성기 및 GNOME 테마 적용기
 - `generate_assets.py` — README용 스크린샷, 스타일 갤러리, 모션 GIF 자동 생성 스크립트

@@ -1,0 +1,119 @@
+"""Windows integration tests. Never change the desktop's cursor scheme."""
+from pathlib import Path
+import struct
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+import uuid
+
+if sys.platform != "win32":
+    raise unittest.SkipTest("Windows only")
+
+import winreg
+
+from PySide6.QtWidgets import QApplication
+
+from models import CursorStyle, SIZES, StyleStore, default_presets
+from renderer import get_hotspot
+from windows_app import Studio
+import windows_cursor as wc
+
+
+class CursorFiles(unittest.TestCase):
+    def test_windows_loads_all_presets(self):
+        with TemporaryDirectory() as folder:
+            for style in default_presets():
+                with self.subTest(style=style.name):
+                    paths = wc.build_theme(style, Path(folder))
+                    self.assertEqual(set(paths), set(wc.ROLES.values()))
+
+    def test_static_layout(self):
+        for size in SIZES:
+            ext, data = wc.cursor_file(CursorStyle(size=size), "pointer")
+            self.assertEqual(ext, ".cur")
+            self.assertEqual(struct.unpack_from("<3H", data), (0, 2, 1))
+            self.assertEqual(struct.unpack_from("<2H", data, 10), get_hotspot("pointer", size))
+            self.assertEqual(struct.unpack_from("<2i", data, 26), (size, size * 2))
+            self.assertEqual(len(data), 62 + size * (size * 4 + 4 * ((size + 31) // 32)))
+            self.assertTrue(data[62 + size * size * 4] & 128)
+
+    def test_animation(self):
+        for role, motion, count in [("wait", "none", 16), ("default", "pulse", 18)]:
+            ext, data = wc.cursor_file(CursorStyle(motion=motion), role)
+            self.assertEqual(ext, ".ani")
+            self.assertEqual(struct.unpack_from("<4sI4s", data), (b"RIFF", len(data) - 8, b"ACON"))
+            self.assertEqual(struct.unpack_from("<9I", data, 20), (36, count, count, 0, 0, 0, 0, 3, 1))
+            self.assertEqual(data[64:68], b"fram")
+            offset = 68
+            frames = []
+            for _ in range(count):
+                tag, length = struct.unpack_from("<4sI", data, offset)
+                self.assertEqual(tag, b"icon")
+                frames.append(data[offset + 8:offset + 8 + length])
+                offset += 8 + length + length % 2
+            self.assertEqual(offset, len(data))
+            self.assertNotEqual(frames[0], frames[1])
+
+
+class Installation(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name) / "테스트 폴더"
+        # Exercise real Windows registry I/O in an isolated disposable key.
+        path = "Software\\CursorStudioTest-" + uuid.uuid4().hex
+        self.addCleanup(winreg.DeleteKey, winreg.HKEY_CURRENT_USER, path)
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, path) as key:
+            winreg.SetValueEx(key, "Arrow", 0, winreg.REG_EXPAND_SZ, r"%SystemRoot%\Cursors\aero_arrow.cur")
+            winreg.SetValueEx(key, "Hand", 0, winreg.REG_SZ, "")
+            winreg.SetValueEx(key, "Other", 0, winreg.REG_DWORD, 7)
+            self.initial = wc._read(key)
+        self.enterContext(patch.object(wc, "CURSOR_KEY", path))
+        self.reload = self.enterContext(patch.object(wc.user32, "SystemParametersInfoW", return_value=1))
+
+    def test_reapply_and_restore(self):
+        with wc._open_key() as key:
+            wc.apply_theme(default_presets()[0], self.root)
+            first = wc._read(key)
+            wc.apply_theme(CursorStyle(), self.root)
+            second = wc._read(key)
+            self.assertNotEqual(first["Wait"], second["Wait"])
+            self.assertTrue(Path(second["Arrow"][0]).is_file())
+            wc.restore_theme(self.root)
+            self.assertEqual(wc._read(key), self.initial)
+            self.assertEqual(winreg.QueryValueEx(key, "Other")[0], 7)
+            self.assertFalse((self.root / "previous.json").exists())
+            self.assertEqual(self.reload.call_count, 3)
+
+    def test_failed_reload_rolls_back(self):
+        self.reload.side_effect = [0, 1]
+        with self.assertRaises(OSError):
+            wc.apply_theme(CursorStyle(), self.root)
+        with wc._open_key() as key:
+            self.assertEqual(wc._read(key), self.initial)
+
+    def test_editor(self):
+        app = QApplication.instance() or QApplication([])
+        window = Studio(self.root)
+        self.assertEqual(window.items.count(), 11)
+        self.assertFalse(window.restore.isEnabled())
+        self.assertEqual(self.reload.call_count, 0)
+        window.create(True)
+        window.sizes.button(4).click()
+        window.role_group.button(3).click()
+        window.combos["shape"].setCurrentIndex(7)
+        window.checks["shadow"].click()
+        app.processEvents()
+        self.assertEqual(window.preview.role, "wait")
+        saved = StyleStore(self.root / "styles.json").styles[-1]
+        self.assertEqual((saved.size, saved.shape, saved.shadow), (64, "diamond", False))
+        window.switch(False)
+        self.assertTrue(window.restore.isEnabled())
+        window.restore.click()
+        self.assertFalse(window.restore.isEnabled())
+        window.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

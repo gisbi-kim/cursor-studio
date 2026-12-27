@@ -13,6 +13,18 @@ from typing import List, Optional
 CONFIG_DIR = Path.home() / ".config" / "cursor-studio"
 STYLES_FILE = CONFIG_DIR / "styles.json"
 
+QUICK_SWATCHES = [
+    "#FFFFFF",
+    "#0F172A",
+    "#38BDF8",
+    "#A855F7",
+    "#F472B6",
+    "#4ADE80",
+    "#FDE047",
+    "#FB7185",
+    "#FB923C",
+]
+
 SHAPES = [
     ("classic", "클래식 화살표 (Classic)"),
     ("modern", "모던 슬릭 (Modern)"),
@@ -87,6 +99,23 @@ class CursorStyle:
         d["id"] = uuid.uuid4().hex[:8]
         d["name"] = new_name or f"{self.name} (복사본)"
         return CursorStyle.from_dict(d)
+
+
+def animation_params(style: CursorStyle, role: str) -> tuple[int, int]:
+    """Return (frame_count, delay_ms) for a cursor role and style."""
+    speed_delay = {
+        "slow": 75,
+        "normal": 48,
+        "fast": 28,
+    }.get(style.motion_speed, 48)
+
+    if role in ("wait", "progress"):
+        return (16, max(28, speed_delay))
+
+    if style.motion == "none":
+        return (1, 50)
+
+    return (18, speed_delay)
 
 
 def default_presets() -> List[CursorStyle]:

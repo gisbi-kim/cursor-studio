@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-from models import CursorStyle
+from models import CursorStyle, animation_params
 from renderer import get_hotspot, render_cursor_surface
 
 XCURSOR_MAGIC = b"Xcur"
@@ -135,23 +135,6 @@ def write_xcursor(
             f.write(chunk)
 
 
-def _animation_params(style: CursorStyle, role: str) -> Tuple[int, int]:
-    """Return (frame_count, delay_ms) for a cursor role and style."""
-    speed_delay = {
-        "slow": 75,
-        "normal": 48,
-        "fast": 28,
-    }.get(style.motion_speed, 48)
-
-    if role in ("wait", "progress"):
-        return (16, max(28, speed_delay))
-
-    if style.motion == "none":
-        return (1, 50)
-
-    return (18, speed_delay)
-
-
 def build_and_install_theme(style: CursorStyle) -> str:
     """Generate a full Xcursor theme for `style` and install it in ~/.local/share/icons/.
     Returns the installed theme directory name.
@@ -169,7 +152,7 @@ def build_and_install_theme(style: CursorStyle) -> str:
     sizes_to_build = sorted(set([24, 32, 48, 64, base_size, min(96, base_size * 2)]))
 
     for role, aliases in ROLE_ALIASES.items():
-        frame_count, delay_ms = _animation_params(style, role)
+        frame_count, delay_ms = animation_params(style, role)
         frames = []
         for sz in sizes_to_build:
             xhot, yhot = get_hotspot(role, sz)

@@ -20,6 +20,7 @@ from models import (  # noqa: E402
     CURSOR_ROLES,
     MOTION_SPEEDS,
     MOTIONS,
+    QUICK_SWATCHES,
     SHAPES,
     SIZES,
     CursorStyle,
@@ -63,18 +64,6 @@ APP_CSS = """
     opacity: 0.78;
 }
 """
-
-QUICK_SWATCHES = [
-    "#FFFFFF",
-    "#0F172A",
-    "#38BDF8",
-    "#A855F7",
-    "#F472B6",
-    "#4ADE80",
-    "#FDE047",
-    "#FB7185",
-    "#FB923C",
-]
 
 
 def hex_to_rgba(hex_str: str) -> Gdk.RGBA:
