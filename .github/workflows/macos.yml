@@ -1,0 +1,41 @@
+name: macOS builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [macos-support]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Prepare Cairo and Qt
+        run: |
+          pkg-config --exists cairo || brew install pkgconf cairo
+          python -m pip install -r requirements-macos.txt
+      - name: Build, test, and open the packaged editor
+        run: bash macos/build.sh
+      - name: Exercise cursor registration on the disposable runner
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python macos/check_native.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CursorStudio-${{ matrix.os }}
+          path: dist/CursorStudio-macOS-*.zip
+          compression-level: 0
+          if-no-files-found: error

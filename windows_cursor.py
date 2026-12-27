@@ -14,7 +14,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage
 
 from models import CursorStyle, animation_params
-from renderer import get_hotspot, render_cursor_surface
+from renderer import get_hotspot
+from qt_frame import frame
 
 DATA_DIR = Path(os.environ["LOCALAPPDATA"]) / "CursorStudio"
 CURSOR_KEY = r"Control Panel\Cursors"
@@ -44,12 +45,6 @@ user32.DestroyCursor.argtypes = [ctypes.c_void_p]
 user32.SystemParametersInfoW.argtypes = [
     ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint
 ]
-
-
-def frame(style: CursorStyle, size: int, role="default", phase=0.0) -> QImage:
-    surface = render_cursor_surface(style, size, role, phase)
-    return QImage(surface.get_data(), size, size, surface.get_stride(),
-                  QImage.Format.Format_ARGB32_Premultiplied).copy()
 
 
 def _cur(image: QImage, hotspot: tuple[int, int]) -> bytes:
@@ -250,6 +245,7 @@ def apply_theme(style: CursorStyle, root: Path = DATA_DIR):
             tmp.replace(backup)
         target = {name: [str(path), winreg.REG_SZ] for name, path in paths.items()}
         _switch(key, current, target, root)
+        return len(paths)
 
 
 def restore_theme(root: Path = DATA_DIR):

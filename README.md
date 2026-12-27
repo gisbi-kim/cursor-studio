@@ -4,12 +4,32 @@
 
 [v1.0.2 릴리스 노트와 SHA-256](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.0.2) · [Ubuntu 설치 방법](#ubuntu-설치-및-실행)
 
-Windows와 Ubuntu / GNOME에서 **마우스 커서의 모양, 색상, 크기, 모션**을 편집하고 저장한 스타일을 시스템에 적용하는 데스크톱 앱입니다. 두 버전은 프리셋 11종과 Python + Cairo 렌더러를 공유합니다.
+macOS, Windows, Ubuntu / GNOME에서 **마우스 커서의 모양, 색상, 크기, 모션**을 편집하고 저장한 스타일을 시스템에 적용하는 데스크톱 앱입니다. 세 버전은 프리셋 11종과 Python + Cairo 렌더러를 공유합니다.
 
 | 환경 | 화면 | 커서 형식 | 복원 대상 |
 | --- | --- | --- | --- |
+| [macOS](#macos) | PySide6 | Retina 1×·2×, Mousecape 테마 내보내기 | 적용 전 백업한 포인터 |
 | [Windows](#windows) | PySide6 | 정적 `.cur`, 애니메이션 `.ani` | 처음 적용하기 직전의 사용자 설정 |
 | [Ubuntu / GNOME](#ubuntu) | GTK4 / Libadwaita | 멀티사이즈 Xcursor | Yaru 24px |
+
+## macOS
+
+Apple Silicon과 Intel용 빌드를 각각 제공합니다. **시스템에 적용**은 macOS 비공개 API를 사용하므로 운영체제 버전과 앱에 따라 일부 커서만 바뀔 수 있습니다. 기본 화살표를 백업할 수 없으면 적용을 중단합니다. **이전 설정 복원**으로 원래 커서를 돌려놓을 수 있습니다. 시스템 적용이 지원되지 않는 경우에도 **테마 내보내기 (.cape)**로 [Mousecape](https://github.com/alexzielenski/Mousecape)용 파일을 만들 수 있습니다.
+
+스타일과 복원 데이터는 사용자 홈의 `Library/Application Support/Cursor Studio`에 저장됩니다. 로그인 시 자동 적용은 선택 사항이며 체크하면 사용자 LaunchAgents 폴더에 `dev.gskim.cursorstudio.restore.plist`를 등록합니다. 삭제하기 전에 옵션을 끄고 이전 설정을 복원하세요.
+
+### Mac에서 소스 빌드
+
+Xcode Command Line Tools, Homebrew, Python 3.13이 설치된 Mac에서 저장소 루트를 열고 실행하세요.
+
+```bash
+brew install cairo pkgconf
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-macos.txt
+bash macos/build.sh
+open "dist/Cursor Studio.app"
+```
 
 ## Windows
 
@@ -139,6 +159,8 @@ cd cursor-studio
 ## 프로젝트 구조
 
 - `app.py` — GTK4 / Libadwaita 데스크톱 UI 및 실시간 프리뷰 캔버스
+- `studio_app.py` / `qt_frame.py` — macOS와 Windows의 공통 편집 화면과 미리보기
+- `macos_cursor.py` / `macos/cursor-helper.m` — Mac 테마 내보내기, 커서 적용과 복원
 - `windows_app.py` / `windows_cursor.py` — Windows 편집 화면, CUR·ANI 생성, 적용 및 복원
 - `models.py` — 공유 프리셋, 팔레트, 모션 속도, JSON 저장소 (Ubuntu 기본 경로는 `~/.config/cursor-studio/styles.json`)
 - `renderer.py` — Cairo 벡터 커서 & 모션 프레임 렌더러
