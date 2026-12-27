@@ -21,10 +21,20 @@ ROLES = {
     "progress": "AppStarting", "crosshair": "Crosshair", "move": "SizeAll",
     "not-allowed": "No",
 }
+# Win32 OCR_* identifiers, keyed by the corresponding registry value.
+SYSTEM_IDS = {
+    "Arrow": 32512, "Hand": 32649, "IBeam": 32513, "Wait": 32514,
+    "AppStarting": 32650, "Crosshair": 32515, "SizeAll": 32646, "No": 32648,
+}
+IMAGE_CURSOR = 2
+LR_LOADFROMFILE = 0x0010
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
-user32.LoadCursorFromFileW.argtypes = [ctypes.c_wchar_p]
-user32.LoadCursorFromFileW.restype = ctypes.c_void_p
+user32.LoadImageW.argtypes = [
+    ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_uint, ctypes.c_int, ctypes.c_int, ctypes.c_uint
+]
+user32.LoadImageW.restype = ctypes.c_void_p
+user32.SetSystemCursor.argtypes = [ctypes.c_void_p, ctypes.c_uint]
 user32.DestroyCursor.argtypes = [ctypes.c_void_p]
 user32.SystemParametersInfoW.argtypes = [
     ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint
@@ -72,6 +82,14 @@ def cursor_file(style: CursorStyle, role: str) -> tuple[str, bytes]:
                            + _chunk(b"LIST", b"fram" + icons))
 
 
+def _load_cursor(path: Path) -> int:
+    # Zero dimensions without LR_DEFAULTSIZE preserve the CUR/ANI frame size.
+    handle = user32.LoadImageW(None, str(path), IMAGE_CURSOR, 0, 0, LR_LOADFROMFILE)
+    if not handle:
+        raise OSError(f"Windows에서 커서를 열 수 없습니다. {path.name}")
+    return handle
+
+
 def build_theme(style: CursorStyle, folder: Path) -> dict[str, Path]:
     folder.mkdir(parents=True, exist_ok=True)
     paths = {}
@@ -79,10 +97,7 @@ def build_theme(style: CursorStyle, folder: Path) -> dict[str, Path]:
         ext, data = cursor_file(style, role)
         path = folder / (name + ext)
         path.write_bytes(data)
-        handle = user32.LoadCursorFromFileW(str(path))
-        if not handle:
-            raise OSError(f"Windows에서 커서를 열 수 없습니다. {path.name}")
-        user32.DestroyCursor(handle)
+        user32.DestroyCursor(_load_cursor(path))
         paths[name] = path
     return paths
 
@@ -101,7 +116,7 @@ def _read(key):
     return values
 
 
-def _write(key, values):
+def _write(key, values, root: Path):
     for name in ROLES.values():
         item = values[name]
         if item is None:
@@ -115,12 +130,24 @@ def _write(key, values):
     if not user32.SystemParametersInfoW(0x0057, 0, None, 2):
         raise ctypes.WinError(ctypes.get_last_error())
 
+    # The scheme reload can normalize every pointer to the Windows default.
+    # Reinstall only our own files at native size, including during rollback.
+    for name, cursor_id in SYSTEM_IDS.items():
+        if not values[name]:
+            continue
+        path = Path(values[name][0])
+        if path.parent.parent != root or not path.parent.name.startswith("theme-"):
+            continue
+        # SetSystemCursor takes ownership of this non-shared handle.
+        if not user32.SetSystemCursor(_load_cursor(path), cursor_id):
+            raise ctypes.WinError(ctypes.get_last_error())
 
-def _switch(key, current, target):
+
+def _switch(key, current, target, root: Path):
     try:
-        _write(key, target)
+        _write(key, target, root)
     except Exception:
-        _write(key, current)
+        _write(key, current, root)
         raise
 
 
@@ -143,7 +170,7 @@ def apply_theme(style: CursorStyle, root: Path = DATA_DIR):
             tmp.write_text(json.dumps(current, ensure_ascii=False), encoding="utf-8")
             tmp.replace(backup)
         target = {name: [str(path), winreg.REG_SZ] for name, path in paths.items()}
-        _switch(key, current, target)
+        _switch(key, current, target, root)
 
 
 def restore_theme(root: Path = DATA_DIR):
@@ -157,5 +184,5 @@ def restore_theme(root: Path = DATA_DIR):
     ):
         raise ValueError("기존 커서 백업을 확인해 주세요.")
     with _open_key() as key:
-        _switch(key, _read(key), previous)
+        _switch(key, _read(key), previous, root)
     backup.unlink()

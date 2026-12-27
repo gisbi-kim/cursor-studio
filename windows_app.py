@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import sys
 
-from PySide6.QtCore import QLockFile, QPoint, QRect, QSize, Qt, QTimer
+from PySide6.QtCore import QLockFile, QPointF, QRect, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap, QRadialGradient
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QColorDialog, QComboBox, QFrame,
@@ -168,19 +168,25 @@ class Preview(QWidget):
         size = self.style.size
         phase = self.index / self.count
         small = frame(self.style, size, self.role, phase)
+        # Cursor sizes are physical pixels, while Qt positions use logical units.
+        ratio = self.devicePixelRatioF()
+        small.setDevicePixelRatio(ratio)
         caption = QColor("#afc0da" if dark else "#42536a")
         p.setPen(caption)
         for x, scale, text in [(w * 17 // 100, 2.5, "2.5× 확대"),
                                (w * 45 // 100, 1, f"1:1   ·   {size} px")]:
             side = round(size * scale)
             image = small if scale == 1 else frame(self.style, side, self.role, phase)
-            p.drawImage(x - side // 2, (h - 28 - side) // 2, image)
+            image.setDevicePixelRatio(ratio)
+            half = side / (2 * ratio)
+            p.drawImage(QPointF(x - half, (h - 28) / 2 - half), image)
             p.drawText(QRect(x - 72, h - 37, 144, 25), CENTER, text)
         area = self.test_area()
         p.setPen(QPen(QColor("#536682" if dark else "#92a1b8"), 1, Qt.PenStyle.DashLine))
         p.drawRoundedRect(area, 10, 10)
         if self.pointer:
-            p.drawImage(self.pointer - QPoint(*get_hotspot(self.role, size)), small)
+            offset = QPointF(*get_hotspot(self.role, size)) / ratio
+            p.drawImage(QPointF(self.pointer) - offset, small)
         else:
             p.setPen(caption)
             p.drawText(area, CENTER, "여기로 마우스를 옮겨\n커서를 테스트해 보세요")
@@ -195,7 +201,7 @@ class Studio(QWidget):
         self.loading = False
         self.setObjectName("window")
         self.setMinimumSize(840, 540)
-        self.setWindowTitle("Cursor Studio")
+        self.setWindowTitle("Cursor Studio v1.0.1")
         self.setWindowIcon(QIcon(QPixmap.fromImage(frame(default_presets()[0], 64))))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(21, 16, 21, 20)
@@ -409,7 +415,7 @@ class Studio(QWidget):
             else:
                 apply_theme(self.style, self.root)
                 self.store.active_id = self.style.id
-                self.status.setText("Windows 커서 8종에 적용했습니다")
+                self.status.setText(f"Windows 커서 8종에 {self.style.size}px로 적용했습니다")
             self.store.save()
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "커서 설정 오류", str(exc))

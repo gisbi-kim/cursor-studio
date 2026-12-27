@@ -1,8 +1,8 @@
 # Cursor Studio — 마우스 커서 스타일 스튜디오
 
-[![Windows x64용 CursorStudio.exe 다운로드](assets/download-windows.svg)](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.0.0/CursorStudio.exe)
+[![Windows x64용 CursorStudio.exe 다운로드](assets/download-windows.svg)](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.0.1/CursorStudio.exe)
 
-[v1.0.0 릴리스 노트와 SHA-256](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.0.0) · [Ubuntu 설치 방법](#ubuntu-설치-및-실행)
+[v1.0.1 릴리스 노트와 SHA-256](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.0.1) · [Ubuntu 설치 방법](#ubuntu-설치-및-실행)
 
 Windows와 Ubuntu / GNOME에서 **마우스 커서의 모양, 색상, 크기, 모션**을 편집하고 저장한 스타일을 시스템에 적용하는 데스크톱 앱입니다. 두 버전은 프리셋 11종과 Python + Cairo 렌더러를 공유합니다.
 
@@ -13,7 +13,7 @@ Windows와 Ubuntu / GNOME에서 **마우스 커서의 모양, 색상, 크기, �
 
 ## Windows
 
-[CursorStudio.exe 다운로드](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.0.0/CursorStudio.exe) 후 파일을 더블클릭하세요. Python이나 별도 설치 프로그램은 필요 없습니다. Windows 11 x64에서 검증했으며 실행 파일에는 코드 서명이 없습니다.
+[CursorStudio.exe 다운로드](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.0.1/CursorStudio.exe) 후 파일을 더블클릭하세요. Python이나 별도 설치 프로그램은 필요 없습니다. Windows 11 x64에서 검증했으며 실행 파일에는 코드 서명이 없습니다.
 
 ![Windows 편집 화면](assets/windows-preview.png)
 
@@ -24,7 +24,7 @@ Windows와 Ubuntu / GNOME에서 **마우스 커서의 모양, 색상, 크기, �
 
 스타일과 커서 파일, 복원용 `previous.json`은 로컬 `%LOCALAPPDATA%\CursorStudio`에만 저장합니다. 백업에는 기존 커서 파일의 경로와 레지스트리 값 형식이 들어 있습니다. 기존 커서 파일은 보관하고, 앱 데이터 폴더를 지우기 전에 먼저 복원하세요.
 
-Windows 배율과 접근성 설정에 따라 실제 크기가 달라질 수 있습니다. 애니메이션 간격은 1/60초 단위로 반올림합니다. 자체 포인터를 사용하는 앱은 시스템 설정을 따르지 않을 수 있습니다.
+**크기 변경**은 24·32·40·48·64px 중 하나를 고른 뒤 **시스템에 적용**을 누르세요. 선택한 값은 투명 여백을 포함한 커서 이미지 한 변의 픽셀 수입니다. Windows 접근성 설정은 그대로 유지합니다. 다시 로그인하거나 Windows에서 포인터 구성표를 다시 불러와 크기가 초기화되면 한 번 더 적용하세요. 애니메이션 간격은 1/60초 단위로 반올림합니다. 자체 포인터를 사용하는 앱은 시스템 설정을 따르지 않을 수 있습니다.
 
 ### Windows 소스 실행과 빌드
 
@@ -36,7 +36,7 @@ cd cursor-studio
 .\run-windows.bat
 ```
 
-첫 실행 후 저장소 폴더에서 아래 명령을 사용합니다. 테스트는 임시 레지스트리 키에서 적용과 복원을 검증하고 시스템 새로 고침 호출을 모의 처리합니다. 빌드 결과는 `dist\CursorStudio.exe`입니다.
+첫 실행 후 저장소 폴더에서 아래 명령을 사용합니다. 테스트는 Windows가 불러온 비트맵의 크기와 클릭 위치를 검사합니다. 임시 레지스트리 키에서 적용과 복원을 검증하고 실제 시스템 포인터 변경 호출은 모의 처리합니다. 빌드 결과는 `dist\CursorStudio.exe`입니다.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest -v test_windows
@@ -121,6 +121,8 @@ cd cursor-studio
 `./install.sh`를 실행하면 Ubuntu 앱 메뉴(런처)에 **Cursor Studio**가 등록됩니다.
 
 ## 버전 이력
+
+- [v1.0.1](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.0.1)에서 Windows가 선택한 크기를 기본 크기로 바꾸던 문제를 수정했습니다. 정적·애니메이션 포인터 8종에 파일의 원래 크기를 적용하며 1:1 미리보기에 화면 배율을 반영합니다.
 
 - [v1.0.0](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.0.0)에서 Windows용 편집기, CUR·ANI 생성, 사용자별 설정 복원과 단일 실행 파일을 추가했습니다. Ubuntu는 기존 소스 실행 방식을 유지합니다.
 - [초기 Ubuntu 버전](https://github.com/gisbi-kim/cursor-studio/tree/42697f27d7358e365768a91563878317fd1bfce4)은 GNOME용 GTK 편집기와 Xcursor 테마를 제공합니다.
