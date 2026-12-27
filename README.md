@@ -1,8 +1,10 @@
 # Cursor Studio — 마우스 커서 스타일 스튜디오
 
-[![Windows x64용 CursorStudio.exe 다운로드](assets/download-windows.svg)](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.0.2/CursorStudio.exe)
+[![Apple Silicon용 Mac 앱](assets/download-mac-arm64.svg)](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.1.0/CursorStudio-macOS-arm64.zip)
+[![Intel용 Mac 앱](assets/download-mac-x86_64.svg)](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.1.0/CursorStudio-macOS-x86_64.zip)
+[![Windows x64용 CursorStudio.exe 다운로드](assets/download-windows.svg)](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.1.0/CursorStudio.exe)
 
-[v1.0.2 릴리스 노트와 SHA-256](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.0.2) · [Ubuntu 설치 방법](#ubuntu-설치-및-실행)
+[v1.1.0 릴리스 노트와 SHA-256](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.1.0) · [Ubuntu 설치 방법](#ubuntu-설치-및-실행)
 
 macOS, Windows, Ubuntu / GNOME에서 **마우스 커서의 모양, 색상, 크기, 모션**을 편집하고 저장한 스타일을 시스템에 적용하는 데스크톱 앱입니다. 세 버전은 프리셋 11종과 Python + Cairo 렌더러를 공유합니다.
 
@@ -14,9 +16,17 @@ macOS, Windows, Ubuntu / GNOME에서 **마우스 커서의 모양, 색상, 크�
 
 ## macOS
 
-Apple Silicon과 Intel용 빌드를 각각 제공합니다. **시스템에 적용**은 macOS 비공개 API를 사용하므로 운영체제 버전과 앱에 따라 일부 커서만 바뀔 수 있습니다. 기본 화살표를 백업할 수 없으면 적용을 중단합니다. 기본·손가락·텍스트·진행 중·십자·이동·금지 7종을 지원합니다. macOS의 무지개 대기 커서는 원래대로 복원되지 않는 경우가 있어 적용과 내보내기에서 제외합니다. **이전 설정 복원**으로 원래 커서를 돌려놓을 수 있습니다. 시스템 적용이 지원되지 않는 경우에도 **테마 내보내기 (.cape)**로 [Mousecape](https://github.com/alexzielenski/Mousecape)용 파일을 만들 수 있습니다.
+1. Apple 메뉴의 **이 Mac에 관하여**에서 칩을 확인하세요. M 시리즈는 [Apple Silicon용](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.1.0/CursorStudio-macOS-arm64.zip), Intel 프로세서는 [Intel용](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.1.0/CursorStudio-macOS-x86_64.zip)을 받으세요.
+2. ZIP 압축을 풀고 **Cursor Studio.app**을 **응용 프로그램** 폴더로 옮긴 뒤 실행하세요. Python이나 Mousecape를 따로 설치할 필요가 없습니다.
+3. 프리셋을 선택하고 모양, 크기(pt), 색상, 모션을 조절하세요. 오른쪽 점선 영역에서 테스트한 뒤 **시스템에 적용**을 누르세요.
 
-스타일과 복원 데이터는 사용자 홈의 `Library/Application Support/Cursor Studio`에 저장됩니다. 로그인 시 자동 적용은 선택 사항이며 체크하면 사용자 LaunchAgents 폴더에 `dev.gskim.cursorstudio.restore.plist`를 등록합니다. 삭제하기 전에 옵션을 끄고 이전 설정을 복원하세요.
+[macOS 15의 Apple Silicon과 Intel 환경에서 앱 실행과 커서 적용·복원을 검증했습니다](https://github.com/gisbi-kim/cursor-studio/actions/runs/52082375906). 앱은 임시 서명으로 제공하며 Apple Developer ID 서명과 공증은 받지 않았습니다. 실행이 제한되면 [Apple의 앱 열기 안내](https://support.apple.com/ko-kr/102445)를 참고하세요.
+
+**시스템에 적용**은 macOS 비공개 API를 사용하므로 운영체제 버전과 앱에 따라 일부 커서만 바뀔 수 있습니다. 기본 화살표를 백업할 수 없으면 적용을 중단합니다. 기본·손가락·텍스트·진행 중·십자·이동·금지 7종을 지원합니다. macOS의 무지개 대기 커서는 원래대로 복원되지 않는 경우가 있어 적용과 내보내기에서 제외합니다. **이전 설정 복원**으로 원래 커서를 돌려놓을 수 있습니다.
+
+[기본 프리셋 11종의 .cape 파일](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.1.0/CursorStudio-Mousecape-Presets.zip)도 제공합니다. 시스템 적용이 지원되지 않는 경우에도 **테마 내보내기 (.cape)**로 [Mousecape](https://github.com/alexzielenski/Mousecape)용 파일을 만들 수 있습니다.
+
+스타일과 복원 데이터는 사용자 홈의 `Library/Application Support/Cursor Studio`에 저장됩니다. 로그인 시 자동 적용을 켜면 사용자 LaunchAgents 폴더에 `dev.gskim.cursorstudio.restore.plist`를 등록해 마지막으로 적용한 테마를 불러옵니다. 앱 삭제 전에 옵션을 끄고 이전 설정을 복원하세요.
 
 ### Mac에서 소스 빌드
 
@@ -33,7 +43,7 @@ open "dist/Cursor Studio.app"
 
 ## Windows
 
-[CursorStudio.exe 다운로드](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.0.2/CursorStudio.exe) 후 파일을 더블클릭하세요. Python이나 별도 설치 프로그램은 필요 없습니다. Windows 11 x64에서 검증했으며 실행 파일에는 코드 서명이 없습니다.
+[CursorStudio.exe 다운로드](https://github.com/gisbi-kim/cursor-studio/releases/download/v1.1.0/CursorStudio.exe) 후 파일을 더블클릭하세요. Python이나 별도 설치 프로그램은 필요 없습니다. Windows 11 x64에서 검증했으며 실행 파일에는 코드 서명이 없습니다.
 
 ![Windows 편집 화면](assets/windows-preview.png)
 
@@ -148,6 +158,8 @@ cd cursor-studio
 `./install.sh`를 실행하면 Ubuntu 앱 메뉴(런처)에 **Cursor Studio**가 등록됩니다.
 
 ## 버전 이력
+
+- [v1.1.0](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.1.0)에서 Apple Silicon과 Intel용 macOS 앱, Retina 커서, 로그인 시 자동 적용, .cape 내보내기를 추가했습니다. Windows와 Mac이 Qt 편집기를 공유합니다.
 
 - [v1.0.2](https://github.com/gisbi-kim/cursor-studio/releases/tag/v1.0.2)에서 Windows 로그인 시 마지막으로 적용한 커서 크기를 자동으로 복원하는 옵션을 추가했습니다.
 
