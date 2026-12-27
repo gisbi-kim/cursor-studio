@@ -10,29 +10,43 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15-intel]
+        os: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - name: Prepare Cairo and Qt
         run: |
           pkg-config --exists cairo || brew install pkgconf cairo
           python -m pip install -r requirements-macos.txt
-      - name: Build, test, and open the packaged editor
+      - name: Verify native cursor changes before packaging
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          mkdir -p build
+          clang -fobjc-arc -framework AppKit -framework CoreGraphics macos/cursor-helper.m -o build/cursor-helper
+          python macos/check_native.py
+      - name: Build and verify the app bundle
         run: bash macos/build.sh
+      - name: Open the packaged editor
+        run: |
+          python - <<'PY'
+          import subprocess
+          subprocess.run(["dist/Cursor Studio.app/Contents/MacOS/Cursor Studio", "--smoke-test"],
+                         check=True, timeout=40)
+          PY
       - name: Exercise cursor registration on the disposable runner
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
-        run: python macos/check_native.py
+        run: python macos/check_native.py --packaged
       - uses: actions/upload-artifact@v4
         with:
           name: CursorStudio-${{ matrix.os }}

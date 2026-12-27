@@ -12,7 +12,16 @@ if (sys.platform != "darwin" or os.getenv("RUNNER_ENVIRONMENT") != "github-hoste
         or os.getenv("GITHUB_ACTIONS") != "true"):
     raise SystemExit("Only for GitHub-hosted macOS runners")
 
-mac.HELPER = Path("dist/Cursor Studio.app/Contents/MacOS/cursor-helper").resolve()
+if "--packaged" in sys.argv:
+    mac.HELPER = Path("dist/Cursor Studio.app/Contents/MacOS/cursor-helper").resolve()
+
+
+def describe(entry):
+    import struct
+    return {**entry, "Representations": [struct.unpack_from(">II", png, 16)
+            for png in entry["Representations"]]}
+
+
 originals = mac._native("snapshot", [name for names in mac.NAMES.values() for name in names])
 print("Readable cursor keys:", sorted(originals), flush=True)
 with tempfile.TemporaryDirectory() as temp:
@@ -26,5 +35,11 @@ with tempfile.TemporaryDirectory() as temp:
                 raise RuntimeError("No verified cursor")
     finally:
         if (root / "previous.cape").exists():
-            mac.restore_theme(root)
+            try:
+                mac.restore_theme(root)
+            finally:
+                restored = mac._native("snapshot", list(originals))
+                for name in originals:
+                    if name in restored and describe(originals[name]) != describe(restored[name]):
+                        print(name, "expected", describe(originals[name]), "got", describe(restored[name]))
             print("Original cursors restored", flush=True)

@@ -18,5 +18,4 @@ cp build/cursor-helper "$app/Contents/MacOS/"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.1.0" "$app/Contents/Info.plist"
 codesign --force --deep --sign - "$app"
 codesign --verify --strict --deep --verbose "$app"
-"$app/Contents/MacOS/Cursor Studio" --smoke-test
 ditto -c -k --keepParent "$app" "dist/CursorStudio-macOS-$(uname -m).zip"
